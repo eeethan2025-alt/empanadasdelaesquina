@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Meta básicas y SEO -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Emanadas y Tartas Caceras Ciudad de la Costa "empanadas la esquina"</title>
+  <!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js"></script>
+
+  <meta name="description" content="Rotisería con empanadas fritas y al horno, tartas caseras y tortilla babe o a punto. Pedí online desde tu celular con carrito fácil.">
+  <meta name="keywords" content="rotisería, empanadas, empanadas fritas, empanadas al horno, tartas caseras, tortilla babe, tortilla a punto, delivery, comida casera, Ciudad de la Costa, Canelones, Uruguay">
+  <meta name="theme-color" content="#e74c3c">
+
+  <!-- Iconos sociales (Font Awesome) -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <h1 style="text-align: center;">Empanadas Caseras Ciudad de la Costa</h1>
+
+
+
+  <!-- Estilos inline para copia rápida (paleta crema/blanco/rojo pastel) -->
+  <style>
+    :root{
+      --rojo:#e74c3c;
+      --rojo-osc:#c0392b;
+      --crema:#fffaf0;
+      --blanco:#ffffff;
+      --pastel:#f8f4ee;
+      --text:#333333;
+      --accent:#d35400;
+      --border:#e3e3e3;
+      --shadow:rgba(0,0,0,0.12);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--crema);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial,sans-serif}
+    img{display:block;max-width:100%;height:auto}
+
+    /* Header con logo centrado y botón carrito */
+    /* header{
+      position:sticky;top:0;z-index:1000;
+      background:var(--rojo);
+      color:var(--blanco);
+      display:flex;align-items:center;justify-content:center;
+      padding:12px 16px;
+      box-shadow:0 2px 8px var(--shadow);
+    } */
+    /* .logo{
+      height:72px;width:auto;object-fit:contain;
+      filter:drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+    } */
+    #cart-btn{
+      position:absolute;right:12px;top:12px;
+      background:var(--blanco);color:var(--rojo);
+      border:none;border-radius:999px;
+      padding:10px 14px;font-weight:600;
+      display:flex;align-items:center;gap:8px;
+      box-shadow:0 2px 6px var(--shadow);
+      cursor:pointer;
+    }
+    #cart-btn:hover{background:#fff1f1}
+    #cart-count{
+      background:var(--rojo);color:var(--blanco);
+      border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;
+    }
+
+    /* Sección social bajo logo */
+    .top-social{
+      display:flex;align-items:center;justify-content:center;gap:16px;
+      background:var(--pastel);
+      color:var(--text);
+      padding:10px 16px;
+      border-bottom:1px solid var(--border);
+    }
+    .top-social a{
+      color:var(--rojo);font-size:20px;text-decoration:none;
+    }
+    .address{
+      font-size:14px;color:#666;
+    }
+
+    /* Grillas del menú */
+    main{padding:16px}
+    .section-title{
+      text-align:center;color:var(--accent);margin:24px 0 12px;font-size:22px;
+    }
+    .grid{
+      display:grid;gap:12px;
+      grid-template-columns:repeat(2,1fr);
+    }
+    @media(min-width:720px){
+      .grid{grid-template-columns:repeat(3,1fr)}
+      .logo{height:88px}
+    }
+    .card{
+      background:var(--blanco);border:1px solid var(--border);
+      border-radius:12px;overflow:hidden;
+      box-shadow:0 2px 8px var(--shadow);
+      display:flex;flex-direction:column;
+    }
+    .card img{aspect-ratio:4/3;object-fit:cover}
+    .card-body{padding:10px}
+    .card-title{font-size:16px;margin:4px 0 8px}
+    .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{
+      flex:1;background:#fff;border:1px solid var(--border);
+      color:var(--text);border-radius:10px;padding:8px;font-weight:600;cursor:pointer;
+    }
+    .btn.primary{
+      background:var(--rojo);color:var(--blanco);border:none;
+    }
+    .btn:hover{filter:brightness(0.97)}
+
+    /* Carrito lateral derecho (drawer) */
+    .cart{
+      position:fixed;top:0;right:0;height:100vh;max-height:100dvh;
+      width:86vw;max-width:380px;background:var(--blanco);
+      box-shadow:-4px 0 16px var(--shadow);
+      transform:translateX(100%);transition:transform .28s ease;
+      display:flex;flex-direction:column;z-index:1500;
+      border-left:1px solid var(--border);
+    }
+    .cart.show{transform:translateX(0)}
+    .cart-header{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:12px 14px;background:var(--pastel);border-bottom:1px solid var(--border);
+    }
+    #close-cart{
+      background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700
+    }
+    #cart-items{
+      flex:1;overflow:auto;padding:8px 12px;
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .cart-item{
+      display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;
+      background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;
+    }
+    .cart-name{font-size:14px;font-weight:600}
+    .cart-price{font-size:14px;color:#666}
+    .qty-input{
+      width:64px;border:1px solid var(--border);border-radius:8px;padding:6px;text-align:center;font-weight:700
+    }
+    .remove-btn{
+      background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px 8px;cursor:pointer
+    }
+    .cart-footer{
+      border-top:1px solid var(--border);background:var(--pastel);
+      padding:12px 14px;display:flex;flex-direction:column;gap:10px
+    }
+    .total-row{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+    .checkout-btn{
+      background:var(--rojo);color:#fff;border:none;border-radius:10px;padding:10px 12px;font-weight:800;cursor:pointer
+    }
+    .checkout-btn:hover{background:var(--rojo-osc)}
+
+    /* Footer */
+    footer{
+      background:#f4f1eb;color:#444;
+      padding:16px;text-align:center;border-top:1px solid var(--border);
+    }
+    footer .social a{color:var(--rojo);margin:0 10px;font-size:20px;text-decoration:none}
+    footer .legal{font-size:12px;color:#777;margin-top:8px}
+  </style>
+</head>
+<body>
+  <!-- Encabezado con logo y botón de carrito -->
+  <header>
+    <!-- <img src="imglaesquina/imagen1.png" alt="Logo Rotisería El Buen Sabor" class="logo"> -->
+    <button id="cart-btn" aria-controls="cart" aria-expanded="false">
+      <span aria-hidden="true">🛒</span> Carrito
+      <span id="cart-count">0</span>
+    </button>
+  </header>
+
+  <!-- Barra social y dirección bajo el logo -->
+  <!-- <div class="top-social" aria-label="redes y dirección">
+    <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+    <span class="address">📍 Av. Principal 123, Ciudad de la Costa</span>
+  </div> -->
+
+  <main>
+    <!-- Empanadas: 6 tipos, cada una con Frita / Al horno -->
+    <h2 class="section-title">Empanadas</h2>
+    <section class="grid" id="empanadas">
+      <article class="card">
+        <img src="imglaesquina/empanadas.jpg.jpeg" alt="Empanada de Carne">
+        <div class="card-body">
+          <h3 class="card-title">Carne $80</h3>
+          <div class="btn-row">
+            <button class="btn" onclick="addToCart('Empanada Carne Frita', 80)">Frita</button>
+            <button class="btn" onclick="addToCart('Empanada Carne al Horno', 80)">Al horno</button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <img src="imglaesquina/empanadas2.jpg.jpeg" alt="Empanada de Pollo">
+        <div class="card-body">
+          <h3 class="card-title">Pollo $80</h3>
+          <div class="btn-row">
+            <button class="btn" onclick="addToCart('Empanada Pollo Frita', 80)">Frita</button>
+            <button class="btn" onclick="addToCart('Empanada Pollo al Horno', 80)">Al horno</button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <img src="imglaesquina/empanadas3.jpg.jpeg" alt="Empanada de Jamón y Queso">
+        <div class="card-body">
+          <h3 class="card-title">Jamón y Queso $80</h3>
+          <div class="btn-row">
+            <button class="btn" onclick="addToCart('Empanada JyQ Frita', 80)">Frita</button>
+            <button class="btn" onclick="addToCart('Empanada JyQ al Horno', 80)">Al horno</button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <img src="imglaesquina/empanadas4.jpg.jpeg" alt="Empanada Caprese">
+        <div class="card-body">
+          <h3 class="card-title">Caprese $80</h3>
+          <div class="btn-row"> 
+            <button class="btn" onclick="addToCart('Empanada Caprese Frita', 80)">Frita</button>
+            <button class="btn" onclick="addToCart('Empanada Caprese al Horno', 80)">Al horno</button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <img src="imglaesquina/empanadas2.jpg.jpeg" alt="Empanada de Cebolla y Queso $80">
+        <div class="card-body">
+          <h3 class="card-title">Cebolla y Queso $80</h3>
+          <div class="btn-row">
+            <button class="btn" onclick="addToCart('Empanada Cebolla y Queso Frita', 80)">Frita</button>
+            <button class="btn" onclick="addToCart('Empanada Cebolla y Queso al Horno', 80)">Al horno</button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <img src="imglaesquina/empanadas3.jpg.jpeg" alt="Empanada de Queso y Aceituna">
+        <div class="card-body">
+          <h3 class="card-title">Qqueso y Aceituna $80</h3>
+          <div class="btn-row">
+            <button class="btn" onclick="addToCart('Empanada Queso y Acituna', 80)">Frita</button>
+            <button class="btn" onclick="addToCart('Empanada Humita al Horno', 80)">Al horno</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Tartas: 5 tipos
+    <h2 class="section-title">Tartas caseras</h2>
+    <section class="grid" id="tartas">
+      <article class="card">
+        <img src="imglaesquina/tarta9.jpg.jpeg" alt="Tarta de Jamón y Queso">
+        <div class="card-body">
+          <h3 class="card-title">Jamón y Queso</h3>
+          <div class="btn-row">
+            <button class="btn primary" onclick="addToCart('Tarta Jamón y Queso', 250)">Agregar</button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <img src="imglaesquina/tarta5.jpg.jpeg" alt="Tarta de Cebolla de Verdeo">
+        <div class="card-body">
+          <h3 class="card-title">Cebolla de Verdeo</h3>
+          <div class="btn-row">
+            <button class="btn primary" onclick="addToCart('Tarta Cebolla de Verdeo', 260)">Agregar</button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <img src="imglaesquina/tarta1.jpg.jpeg" alt="Tarta de Calabaza">
+        <div class="card-body">
+          <h3 class="card-title">Calabaza</h3>
+          <div class="btn-row">
+            <button class="btn primary" onclick="addToCart('Tarta Calabaza', 240)">Agregar</button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <img src="imglaesquina/tarta4.jpg.jpeg" alt="Tarta de Atún">
+        <div class="card-body">
+          <h3 class="card-title">Atún</h3>
+          <div class="btn-row">
+            <button class="btn primary" onclick="addToCart('Tarta Atún', 280)">Agregar</button>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <img src="imglaesquina/tarta5.jpg.jpeg" alt="Tarta de Ricota y Espinaca">
+        <div class="card-body">
+          <h3 class="card-title">Ricota y Espinaca</h3>
+        <div class="btn-row">
+            <button class="btn primary" onclick="addToCart('Tarta Ricota y Espinaca', 270)">Agregar</button>
+          </div>
+        </div>
+      </article>
+    </section> -->
+
+    <!-- Tortilla con Babe / A punto -->
+    <h2 class="section-title">Tortilla $315</h2>
+    <section class="grid" id="tortilla">
+      <article class="card">
+        <img src="imglaesquina/tortilla.jpg.jpeg" alt="Tortilla">
+        <div class="card-body">
+          <h3 class="card-title">Tortilla de papa $315</h3>
+          <div class="btn-row">
+            <button class="btn" onclick="addToCart('Tortilla Babe', 315)">Babe</button>
+            <button class="btn" onclick="addToCart('Tortilla A punto', 315)">A punto</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Carrito lateral derecho -->
+  <aside id="cart" class="cart" aria-hidden="true">
+    <div class="cart-header">
+      <h3>Tu Carrito</h3>
+      <button id="close-cart" aria-label="Cerrar carrito">✖</button>
+    </div>
+    <div id="cart-items"></div>
+    <div class="cart-footer">
+      <div class="total-row">
+        <span>Total</span>
+        <span>$ <strong id="cart-total">0</strong></span>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">Finalizar pedido</button>
+    </div>
+  </aside>
+
+  <!-- Footer -->
+  <footer>
+    <div class="social">
+      <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+      <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+      <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+    </div>
+    <div class="legal">© Empanadas Ciudad De La Costa · Comida casera y delivery en Ciudad de la Costa</div>
+  </footer>
+
+  <!-- JS inline: carrito con edición, validaciones y accesibilidad básica -->
+  <script>
+    const cart = [];
+    const cartBtn = document.getElementById('cart-btn');
+    const cartDrawer = document.getElementById('cart');
+    const closeCartBtn = document.getElementById('close-cart');
+    const cartItemsEl = document.getElementById('cart-items');
+    const cartTotalEl = document.getElementById('cart-total');
+    const cartCountEl = document.getElementById('cart-count');
+
+    function safeNumber(n){
+      const v = Number(n);
+      if(!Number.isFinite(v) || v < 0) throw new Error('Valor numérico inválido');
+      return v;
+    }
+
+    function addToCart(name, price){
+      try{
+        const cleanName = String(name || '').trim();
+        if(!cleanName) throw new Error('Producto inválido');
+        const p = safeNumber(price);
+        const existing = cart.find(i => i.name === cleanName);
+        if(existing){ existing.qty += 1; }
+        else{ cart.push({ name: cleanName, price: p, qty: 1 }); }
+        renderCart();
+        openCart();
+      }catch(err){
+        alert('Error al agregar al carrito: ' + err.message);
+      }
+    }
+
+    function updateQty(index, raw){
+      try{
+        const i = Number(index);
+        if(!Number.isInteger(i) || i < 0 || i >= cart.length) throw new Error('Ítem inexistente');
+        const q = Number(raw);
+        if(!Number.isInteger(q) || q < 1) throw new Error('Cantidad inválida');
+        cart[i].qty = q;
+        renderCart();
+      }catch(err){
+        alert('Error al editar cantidad: ' + err.message);
+      }
+    }
+
+    function removeItem(index){
+      try{
+        const i = Number(index);
+        if(!Number.isInteger(i) || i < 0 || i >= cart.length) throw new Error('Ítem inexistente');
+        cart.splice(i,1);
+        renderCart();
+      }catch(err){
+        alert('Error al eliminar: ' + err.message);
+      }
+    }
+
+    function renderCart(){
+      cartItemsEl.innerHTML = '';
+      let total = 0;
+      cart.forEach((item, idx) => {
+        const line = document.createElement('div');
+        line.className = 'cart-item';
+
+        const name = document.createElement('div');
+        name.className = 'cart-name';
+        name.textContent = item.name;
+
+        const price = document.createElement('div');
+        price.className = 'cart-price';
+        price.textContent = '$' + item.price;
+
+        const qty = document.createElement('input');
+        qty.type = 'number';
+        qty.min = '1';
+        qty.inputMode = 'numeric';
+        qty.className = 'qty-input';
+        qty.value = String(item.qty);
+        qty.setAttribute('aria-label', 'Cantidad de ' + item.name);
+        qty.addEventListener('change', (e) => updateQty(idx, e.target.value));
+
+        const remove = document.createElement('button');
+        remove.className = 'remove-btn';
+        remove.textContent = 'Eliminar';
+        remove.addEventListener('click', () => removeItem(idx));
+
+        line.appendChild(name);
+        line.appendChild(price);
+        line.appendChild(qty);
+        line.appendChild(remove);
+        cartItemsEl.appendChild(line);
+
+        total += item.price * item.qty;
+      });
+
+      cartTotalEl.textContent = String(total);
+      cartCountEl.textContent = String(cart.reduce((s,i)=>s+i.qty,0));
+    }
+
+    function checkout(){
+  try{
+    if(cart.length === 0) { 
+      alert('El carrito está vacío'); 
+      return; 
+    }
+
+    // Armar el mensaje del pedido
+    let mensaje = "Hola, quiero hacer este pedido:%0A";
+    cart.forEach(item => {
+      mensaje += `- ${item.qty} x ${item.name} ($${item.price})%0A`;
+    });
+    mensaje += `Total: $${cart.reduce((s,i)=>s+i.price*i.qty,0)}%0A`;
+
+    // Número de la rotisería (ejemplo Uruguay con +598)
+    const telefono = "59894634252"; // <-- poné acá el número real
+
+    // Abrir WhatsApp con el mensaje
+    const url = `https://wa.me/${telefono}?text=${mensaje}`;
+    window.open(url, "_blank");
+
+    // Vaciar carrito
+    cart.splice(0, cart.length);
+    renderCart();
+    closeCart();
+  }catch(err){
+    alert('Error al finalizar: ' + err.message);
+  }
+}
+
+
+    function openCart(){
+      cartDrawer.classList.add('show');
+      cartDrawer.setAttribute('aria-hidden','false');
+      cartBtn.setAttribute('aria-expanded','true');
+    }
+    function closeCart(){
+      cartDrawer.classList.remove('show');
+      cartDrawer.setAttribute('aria-hidden','true');
+      cartBtn.setAttribute('aria-expanded','false');
+    }
+
+    cartBtn.addEventListener('click', openCart);
+    closeCartBtn.addEventListener('click', closeCart);
+
+    // Cerrar con swipe desde borde (mobile-friendly básico)
+    let startX = null;
+    cartDrawer.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, {passive:true});
+    cartDrawer.addEventListener('touchmove', (e) => {
+      if(startX !== null){
+        const dx = e.touches[0].clientX - startX;
+        // si desliza > 60px hacia la derecha (alejar del borde)
+        if(dx > 60){ closeCart(); startX = null; }
+      }
+    }, {passive:true});
+    cartDrawer.addEventListener('touchend', () => { startX = null; });
+  </script>
+</body>
+</html>
